@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storage App - Locations</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="/css/input.css" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <storage-navbar active="locations"></storage-navbar>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Location Management</h1>
+        <p class="text-gray-600 dark:text-gray-400">Manage storage locations for your items</p>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Locations</h2>
+          <button id="addLocationBtn" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Add Location
+          </button>
+        </div>
+
+        <div id="locationsContainer" class="space-y-2">
+          <p class="text-center text-gray-500 dark:text-gray-400 py-8">Loading locations...</p>
+        </div>
+      </div>
+    </main>
+
+    <div id="locationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+          <h2 id="locationModalTitle" class="text-2xl font-bold text-gray-900 dark:text-white">Add Location</h2>
+        </div>
+        <form id="locationForm" class="p-6 space-y-4">
+          <div>
+            <label for="locationName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Name*</label>
+            <input type="text" id="locationName" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+          </div>
+          <div>
+            <label for="locationDescription" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description</label>
+            <textarea id="locationDescription" rows="3" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"></textarea>
+          </div>
+          <div class="flex gap-3 pt-4">
+            <button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+              Save
+            </button>
+            <button type="button" id="closeModal" class="flex-1 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg font-medium transition-colors">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="/src/main.ts" type="module"></script>
+    <script type="module" src="/src/locations/index.ts"></script>
+
+    <template id="tpl-no-locations">
+        <p class="text-center text-gray-500 dark:text-gray-400 py-8">No locations yet. Click "Add Location" to create one.</p>
+    </template>
+    <template id="tpl-location-entry">
+        <div class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors">
+          <div class="flex-1">
+            <h3 class="font-semibold text-gray-900 dark:text-white" data-field="location-name"></h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1" data-field="location-description"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-edit="" class="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="Edit">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+            </button>
+            <button data-delete="" class="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Delete">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+    </template>
+  </body>
+</html>

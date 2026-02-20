@@ -1,0 +1,12 @@
+version: 3.0
+
+tasks:
+  endpoints:
+    desc: Generate Endpunkte.md file
+    dir: .
+    cmd: bun run endpoints:generate -- ./../../Endpunkte.md
+
+  dev:
+    desc: Run backend dev server
+    dir: .
+    cmd: bun run dev

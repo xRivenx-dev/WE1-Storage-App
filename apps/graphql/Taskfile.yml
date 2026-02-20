@@ -1,0 +1,17 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Install dependencies
+    cmds:
+      - bun install
+
+  dev:
+    desc: Run development server
+    cmds:
+      - bun run dev
+
+  start:
+    desc: Start server
+    cmds:
+      - bun run start

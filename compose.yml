@@ -1,0 +1,89 @@
+services:
+  backend:
+    image: ghcr.io/johannes7k75/storage-app/backend
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    ports:
+      - 8090:3000
+    env_file: apps/backend/.env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/storage-app
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      NODE_ENV: dev
+      LOG_LEVEL: DEBUG
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  mpa:
+    image: ghcr.io/johannes7k75/storage-app/mpa
+    build:
+      context: apps/mpa
+    ports:
+      - 8091:80
+    environment:
+      API_BASE: http://localhost:8090
+
+  spa:
+    image: ghcr.io/johannes7k75/storage-app/spa
+    build:
+      context: apps/spa
+    ports:
+      - 8092:80
+    environment:
+      API_BASE: http://localhost:8090
+
+  graphql:
+    image: ghcr.io/johannes7k75/storage-app/graphql
+    build:
+      context: .
+      dockerfile: apps/graphql/Dockerfile
+    ports:
+      - 8093:4000
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/storage-app
+      JWT_SECRET: your-super-secret-jwt-key-at-least-32-characters-long
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18.2
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: storage-app
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.2.4-management-alpine # Use the management version for the UI
+    ports:
+      - "5672:5672" # AMQP protocol (for Bun)
+      - "15672:15672" # Management UI (for you)
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  rabbitmq_data:

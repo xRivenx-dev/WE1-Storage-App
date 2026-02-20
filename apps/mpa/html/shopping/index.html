@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storage App - Shopping List</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="/css/input.css" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <storage-navbar active="shopping"></storage-navbar>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Shopping List</h1>
+          <p class="text-gray-600 dark:text-gray-400">Items you need to buy</p>
+        </div>
+        <div class="flex gap-3">
+          <button id="confirmBoughtBtn" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-all flex items-center gap-2 hidden">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Confirm Bought (<span id="selectedCount">0</span>)
+          </button>
+          <button id="addItemBtn" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-semibold transition-all transform hover:scale-[1.02] flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            Add Item
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters Section -->
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 mb-6">
+        <div class="flex flex-col lg:flex-row gap-4">
+          <!-- Search -->
+          <div class="flex-1">
+            <input type="text" id="searchInput" placeholder="Search items..." class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+          </div>
+          
+          <!-- Multi-select Location Filter -->
+          <div class="relative min-w-[200px]">
+            <button type="button" id="locationFilterBtn" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-left flex items-center justify-between">
+              <span id="locationFilterLabel">All Locations</span>
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="locationDropdown" class="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg hidden">
+              <div class="p-2 border-b border-gray-200 dark:border-gray-700">
+                <input type="text" id="locationSearch" placeholder="Search locations..." class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+              </div>
+              <div id="locationOptions" class="max-h-48 overflow-y-auto p-2">
+                <!-- Location checkboxes will be populated here -->
+              </div>
+              <div class="p-2 border-t border-gray-200 dark:border-gray-700 flex gap-2">
+                <button type="button" id="clearLocations" class="flex-1 px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">Clear</button>
+                <button type="button" id="applyLocations" class="flex-1 px-3 py-1.5 text-sm bg-primary-600 text-white rounded hover:bg-primary-700">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stock Level Range Filter -->
+          <div class="min-w-[280px]">
+            <div class="flex items-center gap-2">
+              <label class="text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">Stock:</label>
+              <input type="number" id="stockMin" min="0" placeholder="Min" class="w-20 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm" />
+              <span class="text-gray-400">-</span>
+              <input type="number" id="stockMax" min="0" placeholder="Max" class="w-20 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm" />
+              <button type="button" id="clearStockFilter" class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Clear stock filter">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md">
+        <div id="shoppingList" class="divide-y divide-gray-200 dark:divide-gray-700">
+          <div class="p-8 text-center text-gray-500 dark:text-gray-400">Loading...</div>
+        </div>
+      </div>
+    </main>
+
+    <div id="shoppingModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg animate-slide-in">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+          <h2 id="modalTitle" class="text-2xl font-bold text-gray-900 dark:text-white">Add to Shopping List</h2>
+        </div>
+        <form id="shoppingForm" class="p-6 space-y-4">
+          <input type="hidden" id="shoppingId" />
+          <div>
+            <label for="shoppingItem" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Item</label>
+            <select id="shoppingItem" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+              <option value="">Select an item...</option>
+            </select>
+          </div>
+          <div>
+            <label for="shoppingAmount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Amount</label>
+            <input type="number" id="shoppingAmount" min="1" value="1" required class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+          </div>
+          <div class="flex gap-4 pt-4">
+            <button type="button" id="cancelBtn" class="flex-1 px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">Cancel</button>
+            <button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="/src/main.ts" type="module"></script>
+    <script src="/src/shopping/index.ts" type="module"></script>
+
+    <!-- Templates -->
+    <template id="tpl-shopping-item">
+      <div class="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" data-selected-class="bg-green-50 dark:bg-green-900/20">
+        <div class="flex items-center gap-4">
+          <input type="checkbox" 
+            data-action="toggle-bought" 
+            data-id=""
+            class="w-5 h-5 rounded border-gray-300 dark:border-gray-600 text-green-600 focus:ring-green-500 cursor-pointer" 
+          />
+          <div class="flex items-center gap-3">
+            <button data-action="decrease" data-id="" class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-200 font-bold transition-colors flex items-center justify-center">-</button>
+            <div class="w-12 h-12 bg-primary-100 dark:bg-primary-900 rounded-lg flex items-center justify-center">
+              <span class="text-xl font-bold text-primary-600" data-field="amount"></span>
+            </div>
+            <button data-action="increase" data-id="" class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-200 font-bold transition-colors flex items-center justify-center">+</button>
+          </div>
+          <div>
+            <p class="font-medium text-gray-900 dark:text-white" data-field="name"></p>
+            <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+              <span data-field="location"></span>
+              <span class="text-gray-300 dark:text-gray-600" data-field="separator">|</span>
+              <span data-field="stock"></span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button data-action="delete" data-id="" class="p-2 text-red-600 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition-colors" title="Remove">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <template id="tpl-location-checkbox">
+      <label class="flex items-center gap-2 px-2 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded cursor-pointer">
+        <input type="checkbox" value="" class="location-checkbox w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500" />
+        <span class="text-sm text-gray-700 dark:text-gray-300" data-field="name"></span>
+      </label>
+    </template>
+
+    <template id="tpl-empty-state">
+      <div class="p-12 text-center">
+        <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <p class="text-gray-500 dark:text-gray-400 text-lg" data-field="title"></p>
+        <p class="text-gray-400 dark:text-gray-500 mt-1" data-field="subtitle"></p>
+      </div>
+    </template>
+  </body>
+</html>

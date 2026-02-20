@@ -1,0 +1,4 @@
+node_modules/
+*.db
+data/
+storage-app.db

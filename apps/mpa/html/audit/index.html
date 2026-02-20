@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storage App - Audit Log</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="/css/input.css" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <storage-navbar active="audit"></storage-navbar>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Audit Log</h1>
+        <p class="text-gray-600 dark:text-gray-400">Track all changes made to your storage</p>
+      </div>
+
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 mb-6">
+        <div class="flex flex-col md:flex-row gap-4">
+          <select id="actionFilter" class="px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+            <option value="">All Actions</option>
+            <option value="CREATE">Created</option>
+            <option value="UPDATE">Updated</option>
+            <option value="DELETE">Deleted</option>
+          </select>
+          <select id="tableFilter" class="px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+            <option value="">All Tables</option>
+            <option value="items">Items</option>
+            <option value="shopping_items">Shopping Items</option>
+            <option value="users">Users</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="auditList" class="space-y-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 text-center text-gray-500 dark:text-gray-400">Loading...</div>
+      </div>
+    </main>
+    <script src="/src/main.ts" type="module"></script>
+    <script src="/src/audit/index.ts" type="module"></script>
+
+    <template id="tpl-audit-entry">
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-4">
+            <div class="p-3 rounded-lg" data-field="icon-bg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" data-field="icon"></svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-1 text-xs font-semibold rounded" data-field="action-badge"></span>
+                <span class="text-gray-900 dark:text-white font-medium" data-field="table"></span>
+                <span class="text-gray-500 dark:text-gray-400" data-field="record-id"></span>
+              </div>
+              <p class="text-sm mt-2" data-field="details"></p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-sm text-gray-500 dark:text-gray-400" data-field="timestamp"></p>
+            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1" data-field="user-id"></p>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="tpl-empty-no-logs">
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 text-center text-gray-500 dark:text-gray-400">No audit logs found</div>
+    </template>
+
+    <template id="tpl-empty-error">
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 text-center text-red-500">Failed to load audit logs. You may not have permission to view this page.</div>
+    </template>
+
+    <template id="tpl-entry-details">
+        <div>
+            <span class="text-gray-600 dark:text-gray-400" data-field="key"></span>
+            <span class="text-gray-900 dark:text-white" data-field="value"></span>
+        </div>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storage App - Low Stock</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="/css/input.css" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <storage-navbar active="lowstock"></storage-navbar>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Low Stock Items</h1>
+          <p class="text-gray-600 dark:text-gray-400">Items that need to be restocked</p>
+        </div>
+        <button id="addAllToShoppingBtn" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-semibold transition-all flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          Add All to Shopping List
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="lowStockGrid">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 text-center text-gray-500 dark:text-gray-400 col-span-full">Loading...</div>
+      </div>
+    </main>
+    <script src="/src/main.ts" type="module"></script>
+    <script src="/src/lowstock/index.ts" type="module"></script>
+
+    <template id="tpl-lowstock-card">
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow" data-out-class="border-2 border-red-500">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <h3 class="font-semibold text-gray-900 dark:text-white text-lg" data-field="name"></h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400" data-field="location"></p>
+          </div>
+          <span data-field="badge"></span>
+        </div>
+        <div class="mb-4">
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-gray-600 dark:text-gray-400">Stock Level</span>
+            <span class="font-medium text-gray-900 dark:text-white" data-field="stock-level"></span>
+          </div>
+          <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+            <div class="h-3 rounded-full" data-field="progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button data-action="add-shopping" data-id="" data-amount="" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span data-field="btn-text"></span>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <template id="tpl-badge-low">
+      <span class="px-2 py-1 text-xs font-semibold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded">LOW STOCK</span>
+    </template>
+    <template id="tpl-badge-out">
+      <span class="px-2 py-1 text-xs font-semibold bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 rounded">OUT OF STOCK</span>
+    </template>
+
+    <template id="tpl-empty-all-stocked">
+      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-12 text-center col-span-full">
+        <svg class="w-16 h-16 mx-auto text-green-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="text-gray-900 dark:text-white text-xl font-semibold">All items are well stocked!</p>
+        <p class="text-gray-500 dark:text-gray-400 mt-2">No items are below their minimum amount</p>
+      </div>
+    </template>
+  </body>
+</html>

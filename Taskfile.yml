@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: 3.0
+
+vars:
+  data_compose: data.compose.yml
+  compose_base: "docker compose -f {{.data_compose}}"
+
+output: prefixed
+
+tasks:
+  ocmt:
+    cmd: bunx ocmt
+
+  md:generate:
+    cmd: bun run ./scripts/generate-endpoints-md.ts
+  md:combine:
+    cmds:
+      - cat Description.md Requirements.md Endpunkte.md > Project.md
+      - md-to-pdf Project.md
+      # - rm Project.md
+
+  dev:
+    desc: "Start apps in dev mode"
+    cmds:
+      - task: docker-prep
+      - task: start-apps
+
+  docker-prep:
+    internal: true
+    cmds:
+      - "{{.compose_base}} up -d"
+
+  start-apps:
+    internal: true
+    deps: [backend, mpa]
+
+  backend:
+    cmds:
+      - bun run --quiet --filter backend dev
+
+  mpa:
+    cmds:
+      - bun run --quiet --filter mpa dev
